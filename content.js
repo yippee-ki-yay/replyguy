@@ -55,6 +55,7 @@
   // ── Modal ────────────────────────────────────────────────────────
 
   let modal = null;
+  let lastContext = { tweetText: "", tweetAuthor: "", tweet: null };
 
   function createModal() {
     if (modal) return modal;
@@ -75,6 +76,7 @@
           </div>
           <div class="replyguy-suggestions" style="display:none"></div>
           <div class="replyguy-error" style="display:none"></div>
+          <button class="replyguy-retry" style="display:none">Retry</button>
         </div>
       </div>
     `;
@@ -83,19 +85,26 @@
 
     modal.querySelector(".replyguy-backdrop").addEventListener("click", hideModal);
     modal.querySelector(".replyguy-close").addEventListener("click", hideModal);
+    modal.querySelector(".replyguy-retry").addEventListener("click", () => {
+      showModal(lastContext.tweetText, lastContext.tweetAuthor, lastContext.tweet);
+    });
 
     return modal;
   }
 
   function showModal(tweetText, tweetAuthor, tweet) {
+    lastContext = { tweetText, tweetAuthor, tweet };
+
     const m = createModal();
     const loading = m.querySelector(".replyguy-loading");
     const suggestions = m.querySelector(".replyguy-suggestions");
     const errorEl = m.querySelector(".replyguy-error");
+    const retryBtn = m.querySelector(".replyguy-retry");
 
     loading.style.display = "flex";
     suggestions.style.display = "none";
     errorEl.style.display = "none";
+    retryBtn.style.display = "none";
     suggestions.innerHTML = "";
 
     m.classList.add("replyguy-visible");
@@ -104,6 +113,7 @@
       { type: "generateReplies", tweetText, tweetAuthor },
       (response) => {
         loading.style.display = "none";
+        retryBtn.style.display = "block";
 
         if (!response || response.error) {
           errorEl.style.display = "block";

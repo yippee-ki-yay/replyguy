@@ -163,6 +163,28 @@
   transform: scale(0.985);
 }
 
+/* ── Retry ───────────────────────────────────────────────────── */
+
+.replyguy-retry {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid #2f3336;
+  border-radius: 8px;
+  color: #71767b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.replyguy-retry:hover {
+  border-color: #7856ff;
+  color: #7856ff;
+}
+
 /* ── Error ───────────────────────────────────────────────────── */
 
 .replyguy-error {
