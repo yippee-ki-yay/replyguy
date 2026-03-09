@@ -1,0 +1,215 @@
+/* ── ReplyGuy Button ─────────────────────────────────────────── */
+
+.replyguy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(113, 118, 123);
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+  margin-left: 2px;
+}
+
+.replyguy-btn:hover {
+  background: rgba(120, 86, 255, 0.1);
+  color: #7856ff;
+}
+
+.replyguy-btn svg {
+  pointer-events: none;
+}
+
+/* ── Modal ───────────────────────────────────────────────────── */
+
+#replyguy-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+}
+
+#replyguy-modal.replyguy-visible {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.replyguy-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  animation: replyguy-fade-in 0.15s ease;
+}
+
+.replyguy-card {
+  position: relative;
+  width: 460px;
+  max-width: 92vw;
+  max-height: 80vh;
+  background: #16181c;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  animation: replyguy-slide-up 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.replyguy-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #2f3336;
+}
+
+.replyguy-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e7e9ea;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.replyguy-title svg {
+  color: #7856ff;
+}
+
+.replyguy-close {
+  background: none;
+  border: none;
+  color: #71767b;
+  font-size: 22px;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.replyguy-close:hover {
+  background: rgba(239, 243, 244, 0.1);
+  color: #e7e9ea;
+}
+
+.replyguy-body {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+}
+
+/* ── Loading ─────────────────────────────────────────────────── */
+
+.replyguy-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 0;
+  color: #71767b;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.replyguy-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #2f3336;
+  border-top-color: #7856ff;
+  border-radius: 50%;
+  animation: replyguy-spin 0.7s linear infinite;
+}
+
+/* ── Suggestions ─────────────────────────────────────────────── */
+
+.replyguy-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.replyguy-suggestion {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  background: #1d1f23;
+  border: 1px solid #2f3336;
+  border-radius: 12px;
+  color: #e7e9ea;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.replyguy-suggestion:hover {
+  background: #22242a;
+  border-color: #7856ff;
+}
+
+.replyguy-suggestion:active {
+  transform: scale(0.985);
+}
+
+/* ── Error ───────────────────────────────────────────────────── */
+
+.replyguy-error {
+  color: #f4212e;
+  font-size: 14px;
+  text-align: center;
+  padding: 24px 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ── Toast ───────────────────────────────────────────────────── */
+
+.replyguy-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #7856ff;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 100001;
+  opacity: 0;
+  transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  pointer-events: none;
+}
+
+.replyguy-toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+
+@keyframes replyguy-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes replyguy-slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes replyguy-spin {
+  to { transform: rotate(360deg); }
+}

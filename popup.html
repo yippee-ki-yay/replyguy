@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M12 2L13.09 8.26L18 6L14.74 10.91L21 12L14.74 13.09L18 18L13.09 15.74L12 22L10.91 15.74L6 18L9.26 13.09L3 12L9.26 10.91L6 6L10.91 8.26L12 2Z"/>
+        </svg>
+        <h1>ReplyGuy</h1>
+      </div>
+
+      <div class="field">
+        <label for="apiKey">Anthropic API Key</label>
+        <input
+          type="password"
+          id="apiKey"
+          placeholder="sk-ant-..."
+          spellcheck="false"
+        />
+        <p class="hint">
+          Get a key at
+          <a href="https://console.anthropic.com/settings/keys" target="_blank"
+            >console.anthropic.com</a
+          >
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="instructions">Reply Instructions</label>
+        <textarea
+          id="instructions"
+          rows="4"
+          placeholder="e.g. Be witty and use humor. Keep it casual. Always agree with the poster."
+        ></textarea>
+        <p class="hint">
+          Customize the tone and style of generated replies.
+        </p>
+      </div>
+
+      <button id="save" class="save-btn">Save Settings</button>
+      <div id="status" class="status"></div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
