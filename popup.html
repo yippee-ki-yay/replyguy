@@ -41,6 +41,23 @@
         </p>
       </div>
 
+      <div class="field">
+        <label for="handle">Your X Handle</label>
+        <div class="scan-row">
+          <input
+            type="text"
+            id="handle"
+            placeholder="@yourusername"
+            spellcheck="false"
+          />
+          <button id="scanBtn" class="scan-btn">Scan</button>
+        </div>
+        <p class="hint">
+          Scans your recent tweets to learn your writing style.
+        </p>
+        <div id="scanStatus" class="scan-status"></div>
+      </div>
+
       <button id="save" class="save-btn">Save Settings</button>
       <div id="status" class="status"></div>
     </div>

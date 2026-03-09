@@ -3,9 +3,48 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     generateReplies(request.tweetText, request.tweetAuthor)
       .then(sendResponse)
       .catch((err) => sendResponse({ error: err.message }));
-    return true; // keep channel open for async response
+    return true;
+  }
+
+  if (request.type === "scanTweets") {
+    scanTweets(request.handle)
+      .then(sendResponse)
+      .catch((err) => sendResponse({ error: err.message }));
+    return true;
   }
 });
+
+async function scanTweets(handle) {
+  const tabs = await chrome.tabs.query({
+    url: ["https://x.com/*", "https://twitter.com/*"],
+  });
+
+  if (tabs.length === 0) {
+    return { error: "Open x.com in a tab first, then try again." };
+  }
+
+  return new Promise((resolve) => {
+    chrome.tabs.sendMessage(
+      tabs[0].id,
+      { type: "scrapeTweets", handle },
+      (response) => {
+        if (chrome.runtime.lastError) {
+          resolve({
+            error: "Could not reach x.com tab. Refresh x.com and try again.",
+          });
+          return;
+        }
+        if (response.error) {
+          resolve(response);
+        } else {
+          chrome.storage.local.set({ styleTweets: response.tweets }, () => {
+            resolve({ count: response.tweets.length });
+          });
+        }
+      }
+    );
+  });
+}
 
 async function generateReplies(tweetText, tweetAuthor) {
   const settings = await chrome.storage.sync.get({
@@ -20,6 +59,19 @@ async function generateReplies(tweetText, tweetAuthor) {
     };
   }
 
+  // Load style tweets
+  const local = await chrome.storage.local.get({ styleTweets: [] });
+  const styleTweets = local.styleTweets;
+
+  let styleBlock = "";
+  if (styleTweets.length > 0) {
+    const examples = styleTweets
+      .slice(0, 20)
+      .map((t, i) => `${i + 1}. "${t}"`)
+      .join("\n");
+    styleBlock = `\n\nWriting style reference — the user's own tweets. Match this voice, vocabulary, sentence structure, punctuation habits, and level of formality:\n${examples}\n`;
+  }
+
   const systemPrompt = `You are ReplyGuy, an assistant that generates short, engaging reply suggestions for X/Twitter posts. Generate exactly 3 reply suggestions.
 
 Rules:
@@ -28,7 +80,7 @@ Rules:
 - Sound natural and human, not like a bot
 - Match the language of the original post
 - Do not use hashtags unless they're clearly relevant
-${settings.instructions ? `\nUser's custom instructions:\n${settings.instructions}` : ""}
+${styleBlock}${settings.instructions ? `\nUser's custom instructions:\n${settings.instructions}` : ""}
 
 Respond ONLY with a JSON array of 3 strings. No other text. Example:
 ["reply one", "reply two", "reply three"]`;
@@ -69,7 +121,6 @@ Respond ONLY with a JSON array of 3 strings. No other text. Example:
     }
     throw new Error("Unexpected format");
   } catch {
-    // Fallback: try to extract JSON array from the response
     const match = text.match(/\[[\s\S]*\]/);
     if (match) {
       return { replies: JSON.parse(match[0]) };

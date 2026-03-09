@@ -192,4 +192,109 @@
 
   // Initial scan
   injectButtons();
+
+  // ── Tweet scraping for style analysis ────────────────────────
+
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.type === "scrapeTweets") {
+      scrapeTweetsFromProfile(request.handle)
+        .then((tweets) => sendResponse({ tweets }))
+        .catch((err) => sendResponse({ error: err.message }));
+      return true;
+    }
+  });
+
+  async function scrapeTweetsFromProfile(handle) {
+    const currentUrl = window.location.href;
+    const profileUrl = `https://x.com/${handle}`;
+    const onProfile =
+      currentUrl.includes(`x.com/${handle}`) ||
+      currentUrl.includes(`twitter.com/${handle}`);
+
+    if (!onProfile) {
+      window.location.href = profileUrl;
+      await waitForNavigation(handle);
+    }
+
+    await waitForTweets();
+    const tweets = await collectTweets(20);
+
+    if (!onProfile) {
+      window.location.href = currentUrl;
+    }
+
+    return tweets;
+  }
+
+  function waitForNavigation(handle) {
+    return new Promise((resolve, reject) => {
+      let checks = 0;
+      const interval = setInterval(() => {
+        checks++;
+        if (checks > 30) {
+          clearInterval(interval);
+          reject(new Error("Timed out navigating to profile."));
+        }
+        if (
+          window.location.href.includes(`/${handle}`) &&
+          document.querySelector('article[data-testid="tweet"]')
+        ) {
+          clearInterval(interval);
+          resolve();
+        }
+      }, 500);
+    });
+  }
+
+  function waitForTweets() {
+    return new Promise((resolve, reject) => {
+      let checks = 0;
+      const interval = setInterval(() => {
+        checks++;
+        if (checks > 20) {
+          clearInterval(interval);
+          reject(new Error("No tweets found on profile."));
+        }
+        if (document.querySelector('article[data-testid="tweet"]')) {
+          clearInterval(interval);
+          resolve();
+        }
+      }, 500);
+    });
+  }
+
+  async function collectTweets(targetCount) {
+    const seen = new Set();
+    const tweets = [];
+    let scrollAttempts = 0;
+
+    while (tweets.length < targetCount && scrollAttempts < 10) {
+      const articles = document.querySelectorAll('article[data-testid="tweet"]');
+
+      for (const article of articles) {
+        if (tweets.length >= targetCount) break;
+
+        const textEl = article.querySelector('div[data-testid="tweetText"]');
+        if (!textEl) continue;
+
+        const text = textEl.innerText.trim();
+        if (text.length < 10 || seen.has(text)) continue;
+
+        // Skip reposts
+        const ctx = article.querySelector('span[data-testid="socialContext"]');
+        if (ctx && ctx.textContent.includes("reposted")) continue;
+
+        seen.add(text);
+        tweets.push(text);
+      }
+
+      if (tweets.length < targetCount) {
+        window.scrollBy(0, 1500);
+        await new Promise((r) => setTimeout(r, 1200));
+        scrollAttempts++;
+      }
+    }
+
+    return tweets;
+  }
 })();
