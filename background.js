@@ -23,27 +23,47 @@ async function scanTweets(handle) {
     return { error: "Open x.com in a tab first, then try again." };
   }
 
-  return new Promise((resolve) => {
-    chrome.tabs.sendMessage(
-      tabs[0].id,
-      { type: "scrapeTweets", handle },
-      (response) => {
-        if (chrome.runtime.lastError) {
-          resolve({
-            error: "Could not reach x.com tab. Refresh x.com and try again.",
-          });
-          return;
-        }
-        if (response.error) {
-          resolve(response);
-        } else {
-          chrome.storage.local.set({ styleTweets: response.tweets }, () => {
-            resolve({ count: response.tweets.length });
-          });
-        }
+  const tab = tabs[0];
+  const originalUrl = tab.url;
+  const profileUrl = `https://x.com/${handle}`;
+
+  // Navigate the tab to the profile
+  await chrome.tabs.update(tab.id, { url: profileUrl });
+
+  // Wait for the tab to finish loading
+  await new Promise((resolve) => {
+    const listener = (tabId, changeInfo) => {
+      if (tabId === tab.id && changeInfo.status === "complete") {
+        chrome.tabs.onUpdated.removeListener(listener);
+        resolve();
       }
-    );
+    };
+    chrome.tabs.onUpdated.addListener(listener);
   });
+
+  // Extra delay for X's SPA content to render
+  await new Promise((r) => setTimeout(r, 2500));
+
+  // Now message the fresh content script to scrape
+  const response = await new Promise((resolve) => {
+    chrome.tabs.sendMessage(tab.id, { type: "scrapeTweets" }, (res) => {
+      if (chrome.runtime.lastError) {
+        resolve({ error: "Could not reach x.com tab. Refresh x.com and try again." });
+      } else {
+        resolve(res);
+      }
+    });
+  });
+
+  // Navigate back to the original page
+  await chrome.tabs.update(tab.id, { url: originalUrl });
+
+  if (response.error) {
+    return response;
+  }
+
+  await chrome.storage.local.set({ styleTweets: response.tweets });
+  return { count: response.tweets.length };
 }
 
 async function generateReplies(tweetText, tweetAuthor) {

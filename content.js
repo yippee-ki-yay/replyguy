@@ -197,54 +197,13 @@
 
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.type === "scrapeTweets") {
-      scrapeTweetsFromProfile(request.handle)
+      waitForTweets()
+        .then(() => collectTweets(20))
         .then((tweets) => sendResponse({ tweets }))
         .catch((err) => sendResponse({ error: err.message }));
       return true;
     }
   });
-
-  async function scrapeTweetsFromProfile(handle) {
-    const currentUrl = window.location.href;
-    const profileUrl = `https://x.com/${handle}`;
-    const onProfile =
-      currentUrl.includes(`x.com/${handle}`) ||
-      currentUrl.includes(`twitter.com/${handle}`);
-
-    if (!onProfile) {
-      window.location.href = profileUrl;
-      await waitForNavigation(handle);
-    }
-
-    await waitForTweets();
-    const tweets = await collectTweets(20);
-
-    if (!onProfile) {
-      window.location.href = currentUrl;
-    }
-
-    return tweets;
-  }
-
-  function waitForNavigation(handle) {
-    return new Promise((resolve, reject) => {
-      let checks = 0;
-      const interval = setInterval(() => {
-        checks++;
-        if (checks > 30) {
-          clearInterval(interval);
-          reject(new Error("Timed out navigating to profile."));
-        }
-        if (
-          window.location.href.includes(`/${handle}`) &&
-          document.querySelector('article[data-testid="tweet"]')
-        ) {
-          clearInterval(interval);
-          resolve();
-        }
-      }, 500);
-    });
-  }
 
   function waitForTweets() {
     return new Promise((resolve, reject) => {
